@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soap RNG Playtest Log</title>
+<meta name="description" content="Your Soap RNG playtest: a timer and quick buttons to log where you got stuck, waiting time and bugs while you play.">
+<meta property="og:title" content="Soap RNG Playtest Log">
+<meta property="og:description" content="Play Soap RNG for about an hour and log what you notice as you go.">
+<meta property="og:image" content="og.jpg">
+<meta name="theme-color" content="#1d1233">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1d1233;
+  --bg-2: #2a1a4a;
+  --card: #2f1f52;
+  --field: #241640;
+  --line: #4a3378;
+  --text: #fbf6ff;
+  --muted: #c9b8e6;
+  --pink: #ff5c9a;
+  --green: #4fe08a;
+  --green-dark: #239a55;
+  --gold: #ffc93c;
+  --blue: #5cb8ff;
+  --red: #ff7a7a;
+  --radius: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: "Nunito", system-ui, sans-serif; font-size: 17px; line-height: 1.6;
+  overflow-x: hidden;
+}
+h1, h2, h3, .brand, .btn, .num, .clock { font-family: "Fredoka", system-ui, sans-serif; }
+a { color: inherit; }
+.wrap { width: min(720px, 100% - 32px); margin-inline: auto; }
+
+.top { background: var(--bg-2); border-bottom: 1px solid var(--line); }
+.top .inner { width: min(1100px, 100% - 32px); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { font-size: 24px; font-weight: 700; text-decoration: none; }
+.brand span { color: var(--pink); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 24px; border: 0; border-radius: 999px; cursor: pointer;
+  font-size: 18px; font-weight: 700; text-decoration: none;
+  background: var(--green); color: #0f3a22; box-shadow: 0 5px 0 var(--green-dark);
+  transition: transform .12s, box-shadow .12s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--green-dark); }
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-dark); }
+.btn.ghost { background: var(--field); color: var(--text); box-shadow: 0 5px 0 #150b29; border: 2px solid var(--line); }
+.btn.small { padding: 8px 16px; font-size: 15px; box-shadow: 0 4px 0 var(--green-dark); }
+.btn.ghost.small { box-shadow: 0 4px 0 #150b29; }
+.btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
+
+.intro { padding: 36px 0 24px; }
+h1 { font-size: clamp(34px, 6vw, 48px); line-height: 1.05; margin-bottom: 12px; }
+h1 span { color: var(--pink); }
+.intro p { color: var(--muted); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; margin-bottom: 20px; }
+.card h2 { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 600; margin-bottom: 14px; }
+.num { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--pink); color: #fff; font-size: 17px; font-weight: 700; flex: none; }
+.card p, .card li { color: var(--muted); }
+.card ul { padding-left: 20px; display: grid; gap: 6px; }
+.card strong { color: var(--text); }
+.ex { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 8px; background: var(--field); color: var(--text); font-size: 15px; }
+
+label.label, .label { display: block; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+.opt { color: var(--muted); font-weight: 500; }
+input[type="text"], input[type="url"], textarea {
+  width: 100%; padding: 12px 14px; background: var(--field); color: var(--text);
+  border: 2px solid var(--line); border-radius: 14px; font: inherit; font-size: 16px;
+}
+textarea { min-height: 90px; resize: vertical; }
+input:focus, textarea:focus { outline: none; border-color: var(--pink); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field + .field { margin-top: 14px; }
+.bad input, .bad textarea { border-color: var(--red); }
+.hint { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+/* timer */
+.timer { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; }
+.clock { font-size: clamp(44px, 10vw, 64px); font-weight: 700; letter-spacing: 1px; line-height: 1; font-variant-numeric: tabular-nums; }
+.goal { height: 10px; background: var(--field); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+.goal > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--pink), var(--gold)); transition: width .4s; }
+.goal-text { color: var(--muted); font-size: 14px; }
+.timer-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+/* quick log */
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.qbtn {
+  padding: 14px 10px; border-radius: 16px; cursor: pointer; text-align: center;
+  background: var(--field); border: 2px solid var(--c); color: var(--text);
+  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 17px;
+}
+.qbtn small { display: block; font-family: "Nunito", sans-serif; font-weight: 500; font-size: 13px; color: var(--muted); }
+.qbtn:hover { background: color-mix(in srgb, var(--c) 18%, var(--field)); }
+.qbtn[aria-pressed="true"] { background: var(--c); color: #1d1233; }
+.qbtn[aria-pressed="true"] small { color: #1d1233; }
+
+.panel { display: none; margin-top: 16px; padding: 18px; border-radius: 16px; background: var(--bg-2); border: 1px solid var(--line); }
+.panel.open { display: block; }
+.panel h3 { font-size: 18px; margin-bottom: 10px; }
+.panel .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+.waiting { display: none; margin-top: 16px; padding: 16px 18px; border-radius: 16px; background: color-mix(in srgb, var(--blue) 14%, var(--bg-2)); border: 2px solid var(--blue); align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.waiting.on { display: flex; }
+.waiting b { font-family: "Fredoka", sans-serif; font-size: 22px; font-variant-numeric: tabular-nums; }
+
+/* log */
+.log { list-style: none; display: grid; gap: 10px; }
+.log li { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: start; padding: 12px 14px; background: var(--field); border-radius: 14px; border-left: 5px solid var(--c); }
+.log .t { font-family: "Fredoka", sans-serif; font-weight: 600; color: var(--text); }
+.log .k { font-weight: 700; color: var(--c); }
+.log .txt { color: var(--text); white-space: pre-wrap; word-break: break-word; }
+.log button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1; padding: 2px 6px; border-radius: 8px; }
+.log button:hover { color: var(--red); }
+.empty { color: var(--muted); font-style: italic; }
+.stats { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; color: var(--muted); font-size: 15px; }
+.stats b { color: var(--text); }
+
+.choices { display: flex; gap: 10px; flex-wrap: wrap; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.chip span { display: inline-block; padding: 9px 18px; background: var(--field); border: 2px solid var(--line); border-radius: 999px; font-weight: 700; }
+.chip input:checked + span { background: var(--pink); border-color: var(--pink); color: #fff; }
+.chip input:focus-visible + span { outline: 3px solid var(--green); outline-offset: 2px; }
+
+.submit { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
+.msg { color: var(--red); font-weight: 700; font-size: 15px; }
+.done { display: none; text-align: center; padding: 44px 26px; }
+.done h2 { justify-content: center; font-size: 30px; }
+
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 140%); background: var(--green); color: #0f3a22; font-weight: 700; padding: 10px 20px; border-radius: 999px; transition: transform .25s; z-index: 20; }
+.toast.show { transform: translate(-50%, 0); }
+
+footer { padding: 28px 0 36px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); margin-top: 36px; }
+footer .inner { width: min(1100px, 100% - 32px); margin-inline: auto; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .card { padding: 20px 16px; }
+  .row { grid-template-columns: 1fr; }
+  .timer { grid-template-columns: 1fr; gap: 6px; }
+  .quick { grid-template-columns: repeat(2, 1fr); }
+  .log li { grid-template-columns: 52px 1fr auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn:hover, .btn:active, .toast, .goal > div { transition: none; transform: none; }
+  .toast.show { transform: translate(-50%, 0); }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <a class="brand" href="./">Soap <span>RNG</span></a>
+    <a class="btn small" href="https://www.roblox.com/games/115423254638328" target="_blank" rel="noopener">Open the game</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Your <span>playtest</span></h1>
+    <p>Soap RNG is a cozy ASMR soap tycoon. You cut soap, roll for recipes, brew rare soaps in machines, show them off for coins, upgrade, rebirth and fuse your way to the rarest soaps.</p>
+  </div>
+
+  <section class="card">
+    <h2><span class="num">1</span>What we'd love you to do</h2>
+    <ul>
+      <li>Play for <strong>about 1 hour</strong> on your normal account. <strong>Please don't spend Robux.</strong></li>
+      <li>Play however you like, just as if you found the game yourself.</li>
+      <li>Keep this page open on your phone or a second screen, and tap a button whenever something happens. Rough notes are totally fine.</li>
+    </ul>
+    <p style="margin-top:14px">We'd love to know:</p>
+    <ul>
+      <li><strong>Where you got stuck, confused or bored</strong>, and roughly when. <span class="ex">25 min: didn't know how to upgrade the machine</span></li>
+      <li><strong>Waiting time:</strong> how long you waited for machines with nothing to do, and what you did meanwhile.</li>
+      <li><strong>Bugs:</strong> what happened, how to make it happen again, and a screenshot or clip if you can.</li>
+    </ul>
+    <p class="hint" style="margin-top:14px">Your notes are saved in this browser as you go, so it's fine to close the page and come back.</p>
+  </section>
+
+  <section class="card" id="who">
+    <h2><span class="num">2</span>Who's playing</h2>
+    <div class="row">
+      <div class="field" id="f-roblox">
+        <label class="label" for="roblox">Roblox username</label>
+        <input type="text" id="roblox" maxlength="40" autocomplete="off">
+      </div>
+      <div class="field" id="f-discord" style="margin-top:0">
+        <label class="label" for="discord">Discord username</label>
+        <input type="text" id="discord" maxlength="40" autocomplete="off">
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="session">
+    <h2><span class="num">3</span>Play and log</h2>
+
+    <div class="timer">
+      <div class="clock" id="clock" aria-live="off">0:00</div>
+      <div>
+        <div class="goal" aria-hidden="true"><div id="goalBar"></div></div>
+        <div class="goal-text" id="goalText">Press Start when you join the game.</div>
+      </div>
+    </div>
+    <div class="timer-buttons">
+      <button class="btn" id="startBtn" type="button">Start playtest</button>
+      <button class="btn ghost" id="pauseBtn" type="button" hidden>Pause</button>
+    </div>
+
+    <div style="margin-top:24px">
+      <span class="label">Tap when something happens</span>
+      <div class="quick">
+        <button class="qbtn" type="button" data-kind="Stuck" style="--c:#ff7a7a">Stuck<small>didn't know what to do</small></button>
+        <button class="qbtn" type="button" data-kind="Confused" style="--c:#ffc93c">Confused<small>something was unclear</small></button>
+        <button class="qbtn" type="button" data-kind="Bored" style="--c:#b0a3c9">Bored<small>it got dull</small></button>
+        <button class="qbtn" type="button" data-kind="Waiting" style="--c:#5cb8ff">Waiting<small>machine timer, nothing to do</small></button>
+        <button class="qbtn" type="button" data-kind="Bug" style="--c:#ff5c9a">Bug<small>something broke</small></button>
+        <button class="qbtn" type="button" data-kind="Liked" style="--c:#4fe08a">Liked it<small>this felt good</small></button>
+      </div>
+      <p class="hint">Something else? Use any button and say what you mean in the note.</p>
+    </div>
+
+    <!-- note panel (Stuck / Confused / Bored / Liked) -->
+    <div class="panel" id="notePanel">
+      <h3 id="noteTitle">Note</h3>
+      <textarea id="noteText" maxlength="600" placeholder="What happened? A few words is enough."></textarea>
+      <div class="actions">
+        <button class="btn small" type="button" id="noteSave">Save note</button>
+        <button class="btn ghost small" type="button" data-close>Cancel</button>
+      </div>
+    </div>
+
+    <!-- bug panel -->
+    <div class="panel" id="bugPanel">
+      <h3 id="bugTitle">Bug</h3>
+      <div class="field" id="f-bugWhat">
+        <label class="label" for="bugWhat">What happened?</label>
+        <textarea id="bugWhat" maxlength="600"></textarea>
+      </div>
+      <div class="field">
+        <label class="label" for="bugHow">How can we make it happen again? <span class="opt">(optional)</span></label>
+        <textarea id="bugHow" maxlength="600" placeholder="e.g. Open the Fusion Machine, pick 2 soaps, close it fast"></textarea>
+      </div>
+      <div class="field">
+        <label class="label" for="bugLink">Screenshot or clip link <span class="opt">(optional)</span></label>
+        <input type="url" id="bugLink" maxlength="300" placeholder="https://...">
+        <p class="hint">Post the picture or clip in Discord, Gyazo or Medal and paste the link here.</p>
+      </div>
+      <div class="actions">
+        <button class="btn small" type="button" id="bugSave">Save bug</button>
+        <button class="btn ghost small" type="button" data-close>Cancel</button>
+      </div>
+    </div>
+
+    <!-- waiting bar -->
+    <div class="waiting" id="waitBar" role="status">
+      <span>Waiting for <b id="waitClock">0:00</b></span>
+      <button class="btn small" type="button" id="waitDone">Done waiting</button>
+    </div>
+    <div class="panel" id="waitPanel">
+      <h3 id="waitTitle">Waited</h3>
+      <label class="label" for="waitText">What did you do while waiting? <span class="opt">(optional)</span></label>
+      <textarea id="waitText" maxlength="400" placeholder="e.g. Walked around the hub, checked the shop"></textarea>
+      <div class="actions">
+        <button class="btn small" type="button" id="waitSave">Save</button>
+      </div>
+    </div>
+
+    <div style="margin-top:26px">
+      <span class="label">Your log</span>
+      <div class="stats"><span>Notes: <b id="sNotes">0</b></span><span>Bugs: <b id="sBugs">0</b></span><span>Waiting: <b id="sWait">0 min</b></span></div>
+      <ol class="log" id="log"></ol>
+      <p class="empty" id="emptyLog">Nothing yet. Tap a button above when something happens.</p>
+    </div>
+  </section>
+
+  <section class="card" id="end">
+    <h2><span class="num">4</span>At the end</h2>
+    <div class="field">
+      <label class="label" for="liked">What did you like?</label>
+      <textarea id="liked" maxlength="1000"></textarea>
+    </div>
+    <div class="field">
+      <label class="label" for="slow">What felt too slow or too expensive?</label>
+      <textarea id="slow" maxlength="1000"></textarea>
+    </div>
+    <div class="field" id="f-back">
+      <span class="label">Would you come back tomorrow?</span>
+      <div class="choices">
+        <label class="chip"><input type="radio" name="back" value="Yes"><span>Yes</span></label>
+        <label class="chip"><input type="radio" name="back" value="Maybe"><span>Maybe</span></label>
+        <label class="chip"><input type="radio" name="back" value="No"><span>No</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label" for="other">Anything else? <span class="opt">(optional)</span></label>
+      <textarea id="other" maxlength="1000"></textarea>
+    </div>
+
+    <div class="submit">
+      <button class="btn" type="button" id="sendBtn">Send my playtest</button>
+      <span class="msg" id="sendMsg" role="alert"></span>
+    </div>
+  </section>
+
+  <section class="card done" id="done" role="status">
+    <h2>Thank you!</h2>
+    <p>Your playtest is in. Your notes go straight to the team and really help shape Soap RNG.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <span>Soap RNG on Roblox.</span>
+    <span>Not affiliated with Roblox Corporation.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSf3s_JEOTf7i5AeDYifMTGgURhra2d_G1lbZHWeaDmsVEGLJg/formResponse";
+  var E = {
+    roblox: "entry.336137919", discord: "entry.1784272876", minutes: "entry.895845191", waiting: "entry.492088149",
+    log: "entry.402588777", bugs: "entry.1038192784", liked: "entry.2010594825", slow: "entry.44605841",
+    back: "entry.777791832", other: "entry.1763625526"
+  };
+  var KEY = "soaprng-playtest-v1";
+  var COLORS = { Stuck: "#ff7a7a", Confused: "#ffc93c", Bored: "#b0a3c9", Waiting: "#5cb8ff", Bug: "#ff5c9a", Liked: "#4fe08a" };
+  var GOAL_MS = 60 * 60 * 1000;
+
+  function $(id) { return document.getElementById(id); }
+  function blank() {
+    return { roblox: "", discord: "", startedAt: null, before: 0, waitStart: null, waitTotal: 0, entries: [], liked: "", slow: "", back: "", other: "" };
+  }
+  var S = blank();
+  try { var raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  function elapsed() { return S.before + (S.startedAt ? Date.now() - S.startedAt : 0); }
+  function fmt(ms) {
+    var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(ss).padStart(2, "0");
+  }
+  function mins(ms) { return Math.floor(ms / 60000); }
+  function waitNow() { return S.waitTotal + (S.waitStart ? Date.now() - S.waitStart : 0); }
+
+  var toastT;
+  function toast(text) {
+    var t = $("toast"); t.textContent = text; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+
+  // ---------- who
+  ["roblox", "discord", "liked", "slow", "other"].forEach(function (id) {
+    var el = $(id); el.value = S[id] || "";
+    el.addEventListener("input", function () { S[id] = el.value; save(); el.closest(".field") && el.closest(".field").classList.remove("bad"); });
+  });
+  document.querySelectorAll('input[name="back"]').forEach(function (r) {
+    r.checked = r.value === S.back;
+    r.addEventListener("change", function () { S.back = r.value; save(); $("f-back").classList.remove("bad"); });
+  });
+
+  // ---------- timer
+  function renderTimer() {
+    var ms = elapsed();
+    $("clock").textContent = fmt(ms);
+    $("goalBar").style.width = Math.min(100, ms / GOAL_MS * 100) + "%";
+    var running = !!S.startedAt, started = running || S.before > 0;
+    $("startBtn").textContent = started ? (running ? "Running" : "Resume") : "Start playtest";
+    $("startBtn").disabled = running;
+    $("pauseBtn").hidden = !running;
+    $("goalText").textContent = !started ? "Press Start when you join the game."
+      : ms >= GOAL_MS ? "1 hour done! Fill in the last part below and send it."
+      : (running ? "Playing. " : "Paused. ") + (60 - mins(ms)) + " min to go for the full hour.";
+    if (S.waitStart) $("waitClock").textContent = fmt(Date.now() - S.waitStart);
+  }
+  $("startBtn").addEventListener("click", function () { if (!S.startedAt) { S.startedAt = Date.now(); save(); renderTimer(); } });
+  $("pauseBtn").addEventListener("click", function () {
+    if (S.startedAt) { S.before += Date.now() - S.startedAt; S.startedAt = null; save(); renderTimer(); }
+  });
+  setInterval(renderTimer, 1000);
+
+  // ---------- log entries
+  function startIfNeeded() { if (!S.startedAt && S.before === 0) { S.startedAt = Date.now(); save(); toast("Timer started"); } }
+  function addEntry(kind, text, extra) {
+    var e = Object.assign({ id: Date.now() + Math.random(), t: mins(elapsed()), kind: kind, text: text }, extra || {});
+    S.entries.push(e); save(); renderLog();
+  }
+  function entryText(e) {
+    if (e.kind === "Bug") {
+      return e.text + (e.how ? "\nHow to repeat: " + e.how : "") + (e.link ? "\nClip: " + e.link : "");
+    }
+    if (e.kind === "Waiting") return "Waited " + e.dur + " min" + (e.text ? ": " + e.text : "");
+    return e.text;
+  }
+  function renderLog() {
+    var ol = $("log"); ol.innerHTML = "";
+    S.entries.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (e) {
+      var li = document.createElement("li"); li.style.setProperty("--c", COLORS[e.kind] || "#c9b8e6");
+      var t = document.createElement("span"); t.className = "t"; t.textContent = e.t + " min";
+      var body = document.createElement("div");
+      var k = document.createElement("div"); k.className = "k"; k.textContent = e.kind === "Liked" ? "Liked it" : e.kind;
+      var tx = document.createElement("div"); tx.className = "txt"; tx.textContent = entryText(e);
+      body.appendChild(k); body.appendChild(tx);
+      var del = document.createElement("button"); del.type = "button"; del.textContent = "×";
+      del.setAttribute("aria-label", "Delete this note");
+      del.addEventListener("click", function () {
+        S.entries = S.entries.filter(function (x) { return x.id !== e.id; });
+        if (e.kind === "Waiting") S.waitTotal = Math.max(0, S.waitTotal - e.ms);
+        save(); renderLog();
+      });
+      li.appendChild(t); li.appendChild(body); li.appendChild(del); ol.appendChild(li);
+    });
+    $("emptyLog").style.display = S.entries.length ? "none" : "block";
+    $("sNotes").textContent = S.entries.filter(function (e) { return e.kind !== "Bug"; }).length;
+    $("sBugs").textContent = S.entries.filter(function (e) { return e.kind === "Bug"; }).length;
+    $("sWait").textContent = mins(waitNow()) + " min";
+  }
+
+  // ---------- quick buttons + panels
+  var panels = ["notePanel", "bugPanel", "waitPanel"];
+  var pending = null; // { kind, t }
+  function closePanels() {
+    panels.forEach(function (p) { $(p).classList.remove("open"); });
+    document.querySelectorAll(".qbtn").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    pending = null;
+  }
+  document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", closePanels); });
+
+  document.querySelectorAll(".qbtn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var kind = btn.dataset.kind;
+      startIfNeeded();
+      if (kind === "Waiting") {
+        if (S.waitStart) { toast("Already timing a wait"); return; }
+        closePanels(); S.waitStart = Date.now(); save();
+        $("waitBar").classList.add("on"); renderTimer();
+        return;
+      }
+      closePanels();
+      btn.setAttribute("aria-pressed", "true");
+      pending = { kind: kind, t: mins(elapsed()) };
+      if (kind === "Bug") {
+        $("bugTitle").textContent = "Bug at " + pending.t + " min";
+        $("bugWhat").value = ""; $("bugHow").value = ""; $("bugLink").value = "";
+        $("f-bugWhat").classList.remove("bad");
+        $("bugPanel").classList.add("open"); $("bugWhat").focus();
+      } else {
+        $("noteTitle").textContent = (kind === "Liked" ? "Liked it" : kind) + " at " + pending.t + " min";
+        $("noteText").value = "";
+        $("notePanel").classList.add("open"); $("noteText").focus();
+      }
+    });
+  });
+
+  $("noteSave").addEventListener("click", function () {
+    if (!pending) return;
+    var text = $("noteText").value.trim() || "(no details)";
+    S.entries.push({ id: Date.now() + Math.random(), t: pending.t, kind: pending.kind, text: text });
+    save(); renderLog(); closePanels(); toast("Saved");
+  });
+  $("bugSave").addEventListener("click", function () {
+    if (!pending) return;
+    var what = $("bugWhat").value.trim();
+    if (!what) { $("f-bugWhat").classList.add("bad"); $("bugWhat").focus(); return; }
+    S.entries.push({ id: Date.now() + Math.random(), t: pending.t, kind: "Bug", text: what, how: $("bugHow").value.trim(), link: $("bugLink").value.trim() });
+    save(); renderLog(); closePanels(); toast("Bug saved");
+  });
+
+  var waitDone = null;
+  $("waitDone").addEventListener("click", function () {
+    if (!S.waitStart) return;
+    var ms = Date.now() - S.waitStart;
+    waitDone = { ms: ms, t: mins(elapsed() - ms) };
+    S.waitTotal += ms; S.waitStart = null; save();
+    $("waitBar").classList.remove("on");
+    $("waitTitle").textContent = "Waited " + Math.max(1, Math.round(ms / 60000)) + " min";
+    $("waitText").value = "";
+    $("waitPanel").classList.add("open"); $("waitText").focus();
+  });
+  $("waitSave").addEventListener("click", function () {
+    if (!waitDone) return;
+    S.entries.push({ id: Date.now() + Math.random(), t: waitDone.t, kind: "Waiting", text: $("waitText").value.trim(), dur: Math.max(1, Math.round(waitDone.ms / 60000)), ms: waitDone.ms });
+    waitDone = null; save(); renderLog(); $("waitPanel").classList.remove("open"); toast("Saved");
+  });
+  if (S.waitStart) $("waitBar").classList.add("on");
+
+  // ---------- send
+  $("sendBtn").addEventListener("click", function () {
+    var msg = $("sendMsg"); msg.textContent = "";
+    var bad = null;
+    [["roblox", "f-roblox"], ["discord", "f-discord"]].forEach(function (p) {
+      var ok = $(p[0]).value.trim().length > 0;
+      $(p[1]).classList.toggle("bad", !ok);
+      if (!ok && !bad) bad = $(p[1]);
+    });
+    if (bad) { msg.textContent = "Add your Roblox and Discord usernames at the top."; bad.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (!S.back) { $("f-back").classList.add("bad"); msg.textContent = "Tell us if you'd come back tomorrow."; return; }
+    if (S.waitStart) { $("waitDone").click(); }
+
+    var sorted = S.entries.slice().sort(function (a, b) { return a.t - b.t; });
+    var log = sorted.filter(function (e) { return e.kind !== "Bug"; }).map(function (e) {
+      return e.t + " min | " + (e.kind === "Liked" ? "Liked it" : e.kind) + ": " + entryText(e);
+    }).join("\n");
+    var bugs = sorted.filter(function (e) { return e.kind === "Bug"; }).map(function (e, i) {
+      return "Bug " + (i + 1) + " (" + e.t + " min): " + entryText(e);
+    }).join("\n\n");
+
+    var data = new URLSearchParams();
+    data.append(E.roblox, $("roblox").value.trim());
+    data.append(E.discord, $("discord").value.trim());
+    data.append(E.minutes, String(mins(elapsed())));
+    data.append(E.waiting, mins(waitNow()) + " min");
+    data.append(E.log, log || "(no notes)");
+    data.append(E.bugs, bugs || "(no bugs)");
+    data.append(E.liked, $("liked").value.trim());
+    data.append(E.slow, $("slow").value.trim());
+    data.append(E.back, S.back);
+    data.append(E.other, $("other").value.trim());
+
+    var btn = $("sendBtn"); btn.disabled = true; btn.textContent = "Sending...";
+    // Google Forms gives no readable answer to other sites (no-cors), so a finished request counts as sent
+    fetch(FORM_URL, { method: "POST", mode: "no-cors", body: data })
+      .then(function () {
+        var keep = { roblox: S.roblox, discord: S.discord };
+        S = Object.assign(blank(), keep); save();
+        ["who", "session", "end"].forEach(function (id) { $(id).style.display = "none"; });
+        document.querySelectorAll(".card")[0].style.display = "none";
+        $("done").style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = "Send my playtest";
+        msg.textContent = "Couldn't send. Your notes are still saved; check your internet and try again.";
+      });
+  });
+
+  renderTimer(); renderLog();
+})();
+</script>
+</body>
+</html>
