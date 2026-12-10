@@ -225,11 +225,10 @@ footer .inner { width: min(1100px, 100% - 32px); margin-inline: auto; display: f
     <fieldset>
       <legend><span class="num">3</span>Tell us</legend>
 
-      <div class="q" data-q="why">
-        <label class="label" for="why">Why do you want to playtest Soap RNG? <span class="req">*</span></label>
+      <div class="q">
+        <label class="label" for="why">Why do you want to playtest Soap RNG? <span class="opt">(optional)</span></label>
         <span class="help">A few sentences is plenty.</span>
         <textarea id="why" name="entry.1598645003" maxlength="1000"></textarea>
-        <span class="err">Tell us a little about why.</span>
       </div>
 
       <div class="q" data-q="age">
@@ -278,7 +277,6 @@ footer .inner { width: min(1100px, 100% - 32px); margin-inline: auto; display: f
     ["discord", function () { return filled("discord"); }],
     ["device", function () { return anyChecked("entry.1111196004"); }],
     ["hours", function () { return anyChecked("entry.892273886"); }],
-    ["why", function () { return filled("why"); }],
     ["age", function () { return document.getElementById("age").checked; }]
   ];
 
