@@ -78,7 +78,8 @@ form, .done {
 }
 fieldset { border: 0; }
 fieldset + fieldset { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
-legend { display: flex; align-items: center; gap: 12px; font-family: "Fredoka", sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 18px; }
+legend { float: left; width: 100%; display: flex; align-items: center; gap: 12px; font-family: "Fredoka", sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 18px; }
+legend + * { clear: both; }
 .num {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
   background: var(--pink); color: #fff; font-size: 17px; font-weight: 700;
