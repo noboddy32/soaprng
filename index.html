@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soap RNG Playtest</title>
+<meta name="description" content="Sign up to playtest Soap RNG on Roblox: play new updates before they come out and tell us what you think.">
+<meta property="og:title" content="Sign up to playtest Soap RNG">
+<meta property="og:description" content="Play new Soap RNG updates before anyone else and help shape the game.">
+<meta property="og:image" content="og.jpg">
+<meta name="theme-color" content="#1d1233">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1d1233;
+  --bg-2: #2a1a4a;
+  --card: #2f1f52;
+  --field: #241640;
+  --line: #4a3378;
+  --text: #fbf6ff;
+  --muted: #c9b8e6;
+  --pink: #ff5c9a;
+  --green: #4fe08a;
+  --green-dark: #239a55;
+  --error: #ff7a7a;
+  --radius: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Nunito", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+h1, h2, .brand, .btn, .num { font-family: "Fredoka", system-ui, sans-serif; }
+a { color: inherit; }
+.wrap { width: min(680px, 100% - 32px); margin-inline: auto; }
+
+/* top bar */
+.top { background: var(--bg-2); border-bottom: 1px solid var(--line); }
+.top .inner { width: min(1100px, 100% - 32px); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { font-size: 24px; font-weight: 700; text-decoration: none; }
+.brand span { color: var(--pink); }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 30px; border: 0; border-radius: 999px; cursor: pointer;
+  font-size: 20px; font-weight: 700; text-decoration: none;
+  background: var(--green); color: #0f3a22;
+  box-shadow: 0 6px 0 var(--green-dark);
+  transition: transform .12s, box-shadow .12s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--green-dark); }
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--green-dark); }
+.btn.small { padding: 8px 18px; font-size: 16px; box-shadow: 0 4px 0 var(--green-dark); }
+.btn[disabled] { opacity: .6; cursor: wait; }
+
+/* intro */
+.intro { padding: 40px 0 28px; }
+.intro img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; border-radius: var(--radius); border: 3px solid var(--line); margin-bottom: 28px; }
+h1 { font-size: clamp(36px, 6vw, 52px); line-height: 1.05; margin-bottom: 14px; }
+h1 span { color: var(--pink); }
+.intro p { color: var(--muted); }
+.intro p + p { margin-top: 8px; }
+
+/* form */
+form, .done {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 56px;
+}
+fieldset { border: 0; }
+fieldset + fieldset { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
+legend { display: flex; align-items: center; gap: 12px; font-family: "Fredoka", sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 18px; }
+.num {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--pink); color: #fff; font-size: 17px; font-weight: 700;
+}
+.q { margin-bottom: 22px; }
+.q:last-child { margin-bottom: 0; }
+.label { display: block; font-weight: 700; margin-bottom: 4px; }
+.label .req { color: var(--pink); }
+.label .opt { color: var(--muted); font-weight: 500; }
+.help { display: block; color: var(--muted); font-size: 15px; margin-bottom: 8px; }
+input[type="text"], textarea {
+  width: 100%; padding: 13px 15px;
+  background: var(--field); color: var(--text);
+  border: 2px solid var(--line); border-radius: 14px;
+  font: inherit; font-size: 16px;
+}
+textarea { min-height: 120px; resize: vertical; }
+input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--pink); }
+
+/* chips (checkbox / radio) */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.chip span {
+  display: inline-block; padding: 9px 16px;
+  background: var(--field); border: 2px solid var(--line); border-radius: 999px;
+  font-weight: 600; font-size: 15px; user-select: none;
+}
+.chip input:checked + span { background: var(--pink); border-color: var(--pink); color: #fff; }
+.chip input:focus-visible + span { outline: 3px solid var(--green); outline-offset: 2px; }
+
+.confirm { display: flex; gap: 12px; align-items: flex-start; }
+.confirm input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--pink); flex: none; }
+.small-print { color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+.err { display: none; color: var(--error); font-size: 14px; font-weight: 700; margin-top: 6px; }
+.q.bad .err { display: block; }
+.q.bad input[type="text"], .q.bad textarea { border-color: var(--error); }
+.q.bad .chip span { border-color: var(--error); }
+
+.submit { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.submit-msg { color: var(--error); font-weight: 700; font-size: 15px; }
+
+.done { display: none; text-align: center; padding: 44px 28px; }
+.done h2 { font-size: 32px; margin-bottom: 10px; }
+.done p { color: var(--muted); margin-bottom: 24px; }
+
+footer { padding: 28px 0 36px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+footer .inner { width: min(1100px, 100% - 32px); margin-inline: auto; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  form, .done { padding: 22px 18px; }
+  .intro { padding-top: 24px; }
+  .btn { width: 100%; }
+  .btn.small { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn:hover, .btn:active { transition: none; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <a class="brand" href="https://www.roblox.com/games/115423254638328" target="_blank" rel="noopener">Soap <span>RNG</span></a>
+    <a class="btn small" href="https://www.roblox.com/games/115423254638328" target="_blank" rel="noopener">Play</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <img src="hero.jpg" alt="Blocky Roblox hands cutting a pink swirl soap bar into little cubes" width="1600" height="900">
+    <h1>Sign up to playtest <span>Soap RNG</span></h1>
+    <p>Play new Soap RNG updates before they come out and tell us what you think, so we can make them better.</p>
+    <p>You need to be 13 or over. It takes about 2 minutes. Questions marked <span style="color:var(--pink)">*</span> are required.</p>
+  </div>
+
+  <form id="apply" novalidate>
+    <fieldset>
+      <legend><span class="num">1</span>About you</legend>
+
+      <div class="q" data-q="roblox">
+        <label class="label" for="roblox">Roblox username <span class="req">*</span></label>
+        <span class="help">So we can add you to the test game.</span>
+        <input type="text" id="roblox" name="entry.1849780403" autocomplete="off" maxlength="40">
+        <span class="err">Enter your Roblox username.</span>
+      </div>
+
+      <div class="q" data-q="discord">
+        <label class="label" for="discord">Discord username <span class="req">*</span></label>
+        <span class="help">We send test invites on Discord.</span>
+        <input type="text" id="discord" name="entry.1429542308" autocomplete="off" maxlength="40">
+        <span class="err">Enter your Discord username.</span>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="num">2</span>How you play</legend>
+
+      <div class="q" data-q="device" data-group="entry.1111196004">
+        <span class="label">What do you play Roblox on? <span class="req">*</span></span>
+        <span class="help">Tick all that apply.</span>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="entry.1111196004" value="PC"><span>PC</span></label>
+          <label class="chip"><input type="checkbox" name="entry.1111196004" value="Mac"><span>Mac</span></label>
+          <label class="chip"><input type="checkbox" name="entry.1111196004" value="Phone"><span>Phone</span></label>
+          <label class="chip"><input type="checkbox" name="entry.1111196004" value="Tablet"><span>Tablet</span></label>
+          <label class="chip"><input type="checkbox" name="entry.1111196004" value="Xbox"><span>Xbox</span></label>
+          <label class="chip"><input type="checkbox" name="entry.1111196004" value="PlayStation"><span>PlayStation</span></label>
+          <label class="chip"><input type="checkbox" name="entry.1111196004" value="VR headset"><span>VR headset</span></label>
+        </div>
+        <span class="err">Pick at least one.</span>
+      </div>
+
+      <div class="q" data-q="hours" data-group="entry.892273886">
+        <span class="label">How many hours a week can you playtest? <span class="req">*</span></span>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="entry.892273886" value="Less than 2 hours"><span>Less than 2 hours</span></label>
+          <label class="chip"><input type="radio" name="entry.892273886" value="2 to 5 hours"><span>2 to 5 hours</span></label>
+          <label class="chip"><input type="radio" name="entry.892273886" value="5 to 10 hours"><span>5 to 10 hours</span></label>
+          <label class="chip"><input type="radio" name="entry.892273886" value="More than 10 hours"><span>More than 10 hours</span></label>
+        </div>
+        <span class="err">Pick one.</span>
+      </div>
+
+      <div class="q">
+        <span class="label">What kinds of Roblox games do you play? <span class="opt">(optional)</span></span>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="entry.647306642" value="Simulators"><span>Simulators</span></label>
+          <label class="chip"><input type="checkbox" name="entry.647306642" value="RNG games"><span>RNG games</span></label>
+          <label class="chip"><input type="checkbox" name="entry.647306642" value="Tycoons"><span>Tycoons</span></label>
+          <label class="chip"><input type="checkbox" name="entry.647306642" value="Obbies"><span>Obbies</span></label>
+          <label class="chip"><input type="checkbox" name="entry.647306642" value="Roleplay"><span>Roleplay</span></label>
+          <label class="chip"><input type="checkbox" name="entry.647306642" value="Horror"><span>Horror</span></label>
+          <label class="chip"><input type="checkbox" name="entry.647306642" value="Fighting"><span>Fighting</span></label>
+          <label class="chip"><input type="checkbox" name="entry.647306642" value="Other"><span>Other</span></label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="num">3</span>Tell us</legend>
+
+      <div class="q" data-q="why">
+        <label class="label" for="why">Why do you want to playtest Soap RNG? <span class="req">*</span></label>
+        <span class="help">A few sentences is plenty.</span>
+        <textarea id="why" name="entry.1598645003" maxlength="1000"></textarea>
+        <span class="err">Tell us a little about why.</span>
+      </div>
+
+      <div class="q" data-q="age">
+        <label class="confirm">
+          <input type="checkbox" id="age" name="entry.85464043" value="I'm 13 or over">
+          <span><strong>I'm 13 or over</strong> <span class="req" style="color:var(--pink)">*</span></span>
+        </label>
+        <p class="small-print">We only use your answers to invite you to playtests and ask for feedback. Please don't share your real name, address or passwords.</p>
+        <span class="err">You need to be 13 or over to playtest.</span>
+      </div>
+    </fieldset>
+
+    <div class="submit">
+      <button class="btn" type="submit" id="send">Sign me up</button>
+      <span class="submit-msg" id="submitMsg" role="alert"></span>
+    </div>
+  </form>
+
+  <div class="done" id="done" role="status">
+    <h2>You're on the list!</h2>
+    <p>Thanks for signing up. We'll message you on Discord when the next playtest starts.</p>
+    <a class="btn" href="https://www.roblox.com/games/115423254638328" target="_blank" rel="noopener">Play Soap RNG now</a>
+  </div>
+</main>
+
+<footer>
+  <div class="inner">
+    <span>Soap RNG on Roblox.</span>
+    <span>Not affiliated with Roblox Corporation.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSf5Ht6GnNkgx8JsxUGA2MS3pcf2jbWuyUcQPHsfD6UyjECdTA/formResponse";
+  var form = document.getElementById("apply");
+  var send = document.getElementById("send");
+  var msg = document.getElementById("submitMsg");
+
+  function q(name) { return form.querySelector('[data-q="' + name + '"]'); }
+  function filled(id) { return document.getElementById(id).value.trim().length > 0; }
+  function anyChecked(name) { return form.querySelectorAll('input[name="' + name + '"]:checked').length > 0; }
+
+  var checks = [
+    ["roblox", function () { return filled("roblox"); }],
+    ["discord", function () { return filled("discord"); }],
+    ["device", function () { return anyChecked("entry.1111196004"); }],
+    ["hours", function () { return anyChecked("entry.892273886"); }],
+    ["why", function () { return filled("why"); }],
+    ["age", function () { return document.getElementById("age").checked; }]
+  ];
+
+  // clear an error as soon as that question is answered
+  form.addEventListener("input", function (e) {
+    var box = e.target.closest(".q");
+    if (box) box.classList.remove("bad");
+    msg.textContent = "";
+  });
+  form.addEventListener("change", function (e) {
+    var box = e.target.closest(".q");
+    if (box) box.classList.remove("bad");
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var firstBad = null;
+    checks.forEach(function (c) {
+      var ok = c[1]();
+      q(c[0]).classList.toggle("bad", !ok);
+      if (!ok && !firstBad) firstBad = q(c[0]);
+    });
+    if (firstBad) {
+      msg.textContent = "Please fill in the questions marked in red.";
+      firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    send.disabled = true;
+    send.textContent = "Sending...";
+    var data = new URLSearchParams();
+    new FormData(form).forEach(function (value, key) { data.append(key, String(value).trim()); });
+    // Google Forms gives no readable answer to other sites (no-cors), so a finished request counts as sent
+    fetch(FORM_URL, { method: "POST", mode: "no-cors", body: data })
+      .then(function () {
+        form.style.display = "none";
+        var done = document.getElementById("done");
+        done.style.display = "block";
+        done.scrollIntoView({ behavior: "smooth", block: "center" });
+      })
+      .catch(function () {
+        send.disabled = false;
+        send.textContent = "Sign me up";
+        msg.textContent = "Couldn't send. Check your internet and try again.";
+      });
+  });
+})();
+</script>
+</body>
+</html>
